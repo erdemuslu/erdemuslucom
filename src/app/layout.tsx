@@ -24,9 +24,24 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Erdem Uslu — Frontend Lead",
+  metadataBase: new URL("https://erdemuslu.com"),
+  title: "Erdem Uslu — Frontend Lead & AI-Native Workflows",
   description:
-    "Frontend Lead at HubX building scalable web products and AI-native engineering workflows with React, Next.js, and TypeScript.",
+    "Frontend Lead at HubX building scalable web products and AI-native engineering workflows.",
+  openGraph: {
+    title: "Erdem Uslu — Frontend Lead & AI-Native Workflows",
+    description:
+      "Frontend Lead at HubX building scalable web products and AI-native engineering workflows.",
+    url: "https://erdemuslu.com",
+    siteName: "Erdem Uslu",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Erdem Uslu — Frontend Lead & AI-Native Workflows",
+    description:
+      "Frontend Lead at HubX building scalable web products and AI-native engineering workflows.",
+  },
   icons: {
     icon: "/favicon.ico",
   },
