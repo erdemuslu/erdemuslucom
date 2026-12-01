@@ -426,10 +426,10 @@ export default function Home() {
                       exp.current ? "border-accent/40" : "border-border"
                     }`}
                   >
-                    <div className="flex items-start justify-between gap-2 mb-3">
-                      <div className="min-w-0">
+                    <div className="mb-3">
+                      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-2">
                         <span
-                          className={`inline-block font-mono text-xs uppercase tracking-wider px-2 py-0.5 rounded mb-2 ${
+                          className={`inline-block font-mono text-xs uppercase tracking-wider px-2 py-0.5 rounded shrink-0 ${
                             exp.current
                               ? "bg-accent/12 text-accent"
                               : "bg-border text-text-muted"
@@ -437,13 +437,13 @@ export default function Home() {
                         >
                           {exp.company}
                         </span>
-                        <p className="text-sm font-medium text-text">
-                          {exp.role}
-                        </p>
+                        <span className="font-mono text-[11px] text-text-faint tabular-nums">
+                          {exp.duration}
+                        </span>
                       </div>
-                      <span className="font-mono text-[11px] text-text-faint shrink-0 mt-0.5 tabular-nums text-right">
-                        {exp.duration}
-                      </span>
+                      <p className="text-sm font-medium text-text">
+                        {exp.role}
+                      </p>
                     </div>
                     <ul className="space-y-1.5">
                       {exp.descriptions.map((desc, i) => (
