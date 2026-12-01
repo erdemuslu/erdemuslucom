@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Inter, Source_Serif_4, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { LanguageProvider } from "@/components/language-provider";
+import { ScrollObserver } from "@/components/scroll-observer";
+import { SiteNav } from "@/components/site-nav";
 import "./globals.css";
 
 const inter = Inter({
@@ -21,9 +24,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Erdem Uslu — Senior Frontend Developer",
+  title: "Erdem Uslu — Frontend Lead",
   description:
-    "10 yıllık deneyimle modern web teknolojileri kullanarak ölçeklenebilir ve kullanıcı odaklı ürünler geliştiren Senior Frontend Developer.",
+    "Frontend Lead at HubX building scalable web products and AI-native engineering workflows with React, Next.js, and TypeScript.",
   icons: {
     icon: "/favicon.ico",
   },
@@ -55,9 +58,13 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body
-        className={`${inter.variable} ${sourceSerif.variable} ${jetbrainsMono.variable} font-sans antialiased`}
+        className={`${inter.variable} ${sourceSerif.variable} ${jetbrainsMono.variable} font-sans antialiased bg-bg text-text min-h-screen`}
       >
-        {children}
+        <LanguageProvider>
+          <ScrollObserver />
+          <SiteNav />
+          {children}
+        </LanguageProvider>
         <Analytics />
       </body>
     </html>
