@@ -25,7 +25,7 @@ export const agenticRituals: AgenticRitual[] = [
     number: "01",
     author: "Mitchell Hashimoto",
     title: {
-      tr: "Engineer the Harness — Hata Bir Kez Yaşandıysa İmkansız Olsun",
+      tr: "Harness'ı Güçlendir — Aynı Hata İkinci Kez İmkânsız Olsun",
       en: "Engineer the Harness — Make Every Mistake Impossible Twice",
     },
     summary: {
@@ -341,7 +341,7 @@ export const agenticRituals: AgenticRitual[] = [
     number: "13",
     author: "Birgitta Böckeler",
     title: {
-      tr: "Guides & Sensors — Kaliteyi Sola Çek (Harness Engineering)",
+      tr: "Rehberler & Sensörler — Kaliteyi Sola Çek",
       en: "Guides & Sensors — Keep Quality Left (Harness Engineering)",
     },
     summary: {
@@ -393,7 +393,7 @@ export const agenticRituals: AgenticRitual[] = [
     number: "15",
     author: "Anthropic / Claude Code",
     title: {
-      tr: "Explore → Plan → Code → Commit & /clear Disiplini",
+      tr: "Keşfet → Planla → Kodla → Commit & /clear Disiplini",
       en: "Explore → Plan → Code → Commit & /clear Discipline",
     },
     summary: {

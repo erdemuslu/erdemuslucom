@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { FaGithub } from "react-icons/fa";
 import {
@@ -13,33 +13,50 @@ import {
 } from "react-icons/hi";
 import type { AiWorkflowCatalog, WorkflowSkill } from "@/lib/ai-workflow";
 import { agenticRituals } from "@/data/agentic-rituals";
+import { pipelineDescriptionsTr, skillCopyTr } from "@/data/ai-workflow-tr";
 import { useLanguage } from "./language-provider";
 
-type WorkspaceTab = "overview" | "skills" | "rituals";
+export type WorkspaceTab = "overview" | "skills" | "rituals";
 
 const INSTALL_LINES = [
   "git clone https://github.com/erdemuslu/ai-workflow.git ~/ai-workflow",
   "cd ~/ai-workflow && ./install.sh",
 ];
 const INSTALL_COMMAND = INSTALL_LINES.join("\n");
+const FIRST_COMMAND = "/erdemuslu-frame";
 
-const pipelineTabLabels: Record<string, string> = {
-  "feature-0-to-1": "0 → 1 Pipeline",
-  "isolated-autopilot": "Autopilot",
-  "pre-pr-360-gate": "360° Audit",
+const FOCUS_RING =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+
+const pipelineTabLabels: Record<"tr" | "en", Record<string, string>> = {
+  tr: {
+    "feature-0-to-1": "0 → 1 Akışı",
+    "isolated-autopilot": "Otopilot",
+    "pre-pr-360-gate": "360° Denetim",
+  },
+  en: {
+    "feature-0-to-1": "0 → 1 Pipeline",
+    "isolated-autopilot": "Autopilot",
+    "pre-pr-360-gate": "360° Audit",
+  },
 };
 
 const uiCopy = {
   tr: {
     backHome: "Ana sayfa",
     title: "AI Workflow",
+    tagline: "Prompt'tan PR'a, tekrarlanabilir bir yapay zekâ ajanı akışı.",
     subtitle:
-      "Yapay zekâ kodlama ajanlarıyla rastgele prompt'lar yerine tekrarlanabilir, denetlenebilir ve yüksek kaliteli yazılım üretmek için tasarlanmış açık kaynaklı mühendislik mimarisi. Keşif, karar kilitleme, teknik spesifikasyon, kontrollü geliştirme, sert kod incelemesi ve yan etki analizini kullandığın araçtan bağımsız tek bir uçtan uca akışta birleştirir.",
+      "Kodlama ajanlarıyla rastgele prompt'lar yerine tekrarlanabilir ve denetlenebilir yazılım üretmek için açık kaynaklı bir mühendislik mimarisi. Keşiften PR'a kadar her adım, kullandığın araçtan bağımsız tek bir akışta ilerler.",
     githubCta: "GitHub'da İncele",
     skillsUnit: "skill",
     toolsUnit: "araç",
     ritualsUnit: "ritüel",
     quickInstall: "Hızlı Kurulum",
+    installNote:
+      "Skill'leri desteklenen araçların dizinlerine symlink'ler. Güncellemek için ~/ai-workflow içinde git pull yeterli.",
+    firstRunLabel: "Sonra ilk komutu dene:",
+    firstRunArg: "<fikrin>",
     copy: "Kopyala",
     copied: "Kopyalandı",
     tabsLabel: "AI Workflow görünümleri",
@@ -53,25 +70,27 @@ const uiCopy = {
     modeAuto: "Otomatik",
     viewSource: "SKILL.md",
     principlesHeading: "Mimari İlkeler",
-    principles: [
+    principles: (toolCount: number) => [
       {
         title: "Tek Kaynak (SSOT)",
-        body: "Tüm skill'ler tek bir repoda tutulur ve symlink ile 5 AI aracına dağıtılır. Tek git pull, tüm araçları anında günceller.",
+        body: `Tüm skill'ler tek bir repoda tutulur ve symlink ile ${toolCount} AI aracına dağıtılır. Tek bir git pull tüm araçları anında günceller.`,
       },
       {
         title: "Context Hijyeni (.ai/)",
-        body: "Kararlar .ai/decisions.md, teknik plan .ai/spec.md içinde git'ten gizli saklanır. Planlama sonrası /clear ile temiz oturumda kodlanabilir.",
+        body: "Kararlar .ai/decisions.md, teknik plan .ai/spec.md dosyasında tutulur ve .gitignore ile git dışında kalır. Planlamadan sonra /clear ile temiz bir oturumda kodlamaya geçebilirsin.",
       },
       {
         title: "Aşamalı Yükleme",
-        body: "Büyük rehberler yalnızca dokunulan kategori için references/ altından yüklenir; yan etkili skill'ler manuel tetiklemeye kilitlidir.",
+        body: "Detaylı referanslar yalnızca ihtiyaç anında references/ altından yüklenir. Yan etkisi olan skill'ler disable-model-invocation ile manuel tetiklemeye kilitlidir.",
       },
       {
-        title: "Çift Dilli Uyum",
-        body: "Talimatlar yüksek tutarlılık için İngilizce yazılır; ancak Türkçe sorduğunda tüm rapor, özet ve kararları doğal Türkçe üretir.",
+        title: "Dile Uyumlu Çıktı",
+        body: "Talimatlar tutarlılık için İngilizce yazılır; raporlar, özetler ve kararlar ise senin yazdığın dilde üretilir.",
       },
     ],
     catalogHeading: "Skill Kataloğu",
+    catalogLegend:
+      "Otomatik: ajan bağlama göre kendisi çağırabilir. Manuel: yalnızca sen tetiklersin. + references: detaylı rehberler ihtiyaç anında yüklenir.",
     allCategory: "Tümü",
     searchPlaceholder: "Skill, komut veya etiket ara…",
     clearSearch: "Aramayı temizle",
@@ -79,9 +98,10 @@ const uiCopy = {
     emptyBody: "Farklı bir anahtar kelime dene veya aktif filtreleri temizle.",
     clearFilters: "Filtreleri temizle",
     refsBadge: "+ references",
-    ritualsHeading: "Ekosistemden İlhamlar — 15 Agentic Ritüel",
-    ritualsSubtitle:
-      "Bu mimarinin arkasındaki temel pratikler: sektördeki öncü mühendislerin birincil yazılarından, konuşmalarından ve açık kaynak repolarından damıtılan 15 çalışma disiplini.",
+    ritualsHeading: (count: number) =>
+      `Ekosistemden İlhamlar — ${count} Agentic Ritüel`,
+    ritualsSubtitle: (count: number) =>
+      `Bu mimarinin arkasındaki temel pratikler: sektördeki öncü mühendislerin birincil yazılarından, konuşmalarından ve açık kaynak repolarından damıtılan ${count} çalışma disiplini.`,
     ritualsSearchPlaceholder: "Yazar, pratik veya kavram ara…",
     expandAll: "Tümünü aç",
     collapseAll: "Tümünü kapat",
@@ -93,18 +113,24 @@ const uiCopy = {
     colTool: "Araç",
     colDir: "Bağlanan Dizin",
     colTrigger: "Tetikleme",
-    liveNote: "Bu sayfa doğrudan erdemuslu/ai-workflow catalog.json dosyasından beslenir.",
+    liveNote:
+      "Skill kataloğu erdemuslu/ai-workflow reposundaki catalog.json'dan saatte bir güncellenir; erişilemezse son kayıtlı kopya gösterilir.",
   },
   en: {
     backHome: "Home",
     title: "AI Workflow",
+    tagline: "From prompt to PR: a repeatable workflow for AI coding agents.",
     subtitle:
-      "An open-source engineering architecture built to replace ad-hoc prompting with repeatable, verifiable software delivery alongside AI coding agents. It unifies codebase discovery, decision locking, technical specification, disciplined implementation, strict code review, and blast-radius verification into one end-to-end workflow — independent of which agent harness you use.",
+      "An open-source engineering architecture for shipping repeatable, verifiable software with AI coding agents instead of ad-hoc prompts. Every step from discovery to PR runs as one workflow, whichever AI coding tool you use.",
     githubCta: "View on GitHub",
     skillsUnit: "skills",
     toolsUnit: "tools",
     ritualsUnit: "rituals",
     quickInstall: "Quick Install",
+    installNote:
+      "Symlinks the skills into each supported tool's directory. Run git pull in ~/ai-workflow to update.",
+    firstRunLabel: "Then try your first command:",
+    firstRunArg: "<your idea>",
     copy: "Copy",
     copied: "Copied",
     tabsLabel: "AI Workflow views",
@@ -118,25 +144,27 @@ const uiCopy = {
     modeAuto: "Auto",
     viewSource: "SKILL.md",
     principlesHeading: "Architecture Principles",
-    principles: [
+    principles: (toolCount: number) => [
       {
         title: "Single Source of Truth",
-        body: "All skills live in one repository and symlink into 5 AI tools. A single git pull updates every assistant instantly.",
+        body: `All skills live in one repository and symlink into ${toolCount} AI tools. A single git pull updates every tool instantly.`,
       },
       {
         title: "Context Hygiene (.ai/)",
-        body: "Decisions and specs persist in git-excluded .ai/ files, letting you /clear chat context between planning and implementation.",
+        body: "Decisions and specs persist in git-ignored .ai/ files, letting you /clear chat context between planning and implementation.",
       },
       {
         title: "Progressive Disclosure",
-        body: "Deep references load on demand per category, while high-impact skills set disable-model-invocation so agents never run them unprompted.",
+        body: "Deep references load from references/ only when needed, while skills with side effects set disable-model-invocation so agents never run them unprompted.",
       },
       {
         title: "Language-Adaptive Output",
-        body: "Canonical English instructions for model precision, while responses automatically match your prompt or conversation language.",
+        body: "Instructions are written in English for model precision; reports, summaries, and decisions follow the language you write in.",
       },
     ],
     catalogHeading: "Skill Catalog",
+    catalogLegend:
+      "Auto: the agent can invoke it from context. Manual: only you trigger it. + references: deep guides load on demand.",
     allCategory: "All",
     searchPlaceholder: "Search skills, commands, or tags…",
     clearSearch: "Clear search",
@@ -144,9 +172,10 @@ const uiCopy = {
     emptyBody: "Try a different keyword or reset the active filters.",
     clearFilters: "Clear filters",
     refsBadge: "+ references",
-    ritualsHeading: "Influences & Field Notes — 15 Agentic Rituals",
-    ritualsSubtitle:
-      "The engineering principles behind this architecture, distilled from primary essays, talks, and repositories by leading builders across the AI-native ecosystem.",
+    ritualsHeading: (count: number) =>
+      `Influences & Field Notes — ${count} Agentic Rituals`,
+    ritualsSubtitle: (count: number) =>
+      `The ${count} engineering practices behind this architecture, distilled from primary essays, talks, and repositories by leading builders across the AI-native ecosystem.`,
     ritualsSearchPlaceholder: "Search author, ritual, or concept…",
     expandAll: "Expand all",
     collapseAll: "Collapse all",
@@ -158,9 +187,10 @@ const uiCopy = {
     colTool: "Tool",
     colDir: "Linked Directory",
     colTrigger: "Invocation",
-    liveNote: "This page is powered directly by catalog.json from erdemuslu/ai-workflow.",
+    liveNote:
+      "The skill catalog syncs hourly from catalog.json in erdemuslu/ai-workflow; if it is unreachable, the last saved snapshot is shown.",
   },
-} as const;
+};
 
 const categoryTranslationsTr: Record<string, string> = {
   pipeline: "0 → 1 Akış",
@@ -195,7 +225,7 @@ function CopyButton({
     <button
       type="button"
       onClick={handleCopy}
-      className="inline-flex items-center gap-1.5 font-mono text-xs px-2.5 py-1 rounded-lg border border-border bg-bg text-text-muted hover:text-text hover:border-text-faint transition-colors duration-150 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className={`inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-lg border border-border bg-bg text-text-muted hover:text-text hover:border-text-faint transition-colors duration-150 cursor-pointer shrink-0 ${FOCUS_RING}`}
     >
       {copied ? (
         <>
@@ -212,15 +242,62 @@ function CopyButton({
   );
 }
 
+function ClearSearchButton({
+  onClick,
+  label,
+}: {
+  onClick: () => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      className={`absolute right-2.5 top-1/2 -translate-y-1/2 text-text-faint hover:text-text cursor-pointer p-0.5 rounded ${FOCUS_RING}`}
+    >
+      <HiX className="w-3.5 h-3.5" />
+    </button>
+  );
+}
+
+function EmptyState({
+  title,
+  body,
+  actionLabel,
+  onAction,
+}: {
+  title: string;
+  body: string;
+  actionLabel: string;
+  onAction: () => void;
+}) {
+  return (
+    <div className="rounded-2xl border border-border bg-bg-secondary/40 px-6 py-10 text-center">
+      <p className="text-sm font-medium text-text mb-1">{title}</p>
+      <p className="text-sm text-text-muted mb-4">{body}</p>
+      <button
+        type="button"
+        onClick={onAction}
+        className={`text-xs px-3 py-1.5 rounded-lg border border-border bg-bg text-text hover:border-text-faint transition-colors duration-150 cursor-pointer ${FOCUS_RING}`}
+      >
+        {actionLabel}
+      </button>
+    </div>
+  );
+}
+
 export function AiWorkflowShowcase({
   catalog,
+  initialTab = "overview",
 }: {
   catalog: AiWorkflowCatalog;
+  initialTab?: WorkspaceTab;
 }) {
   const { lang } = useLanguage();
   const t = uiCopy[lang];
 
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>("overview");
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>(initialTab);
   const [activePipelineId, setActivePipelineId] = useState<string>(
     catalog.pipelines[0]?.id ?? "feature-0-to-1"
   );
@@ -237,15 +314,10 @@ export function AiWorkflowShowcase({
     () => new Set([agenticRituals[0].id])
   );
 
+  // ?tab= is resolved on the server; legacy #skills / #rituals hashes only exist client-side.
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const tabParam = params.get("tab");
     const hash = window.location.hash.replace(/^#/, "");
-    if (tabParam === "skills" || hash === "skills") {
-      setActiveTab("skills");
-    } else if (tabParam === "rituals" || hash === "rituals") {
-      setActiveTab("rituals");
-    }
+    if (hash === "skills" || hash === "rituals") setActiveTab(hash);
   }, []);
 
   const selectTab = (next: WorkspaceTab) => {
@@ -263,10 +335,13 @@ export function AiWorkflowShowcase({
   const skillById = useMemo(() => {
     const map = new Map<string, WorkflowSkill>();
     for (const skill of catalog.skills) {
-      map.set(skill.id, skill);
+      const tr = lang === "tr" ? skillCopyTr[skill.id] : undefined;
+      map.set(skill.id, tr ? { ...skill, ...tr } : skill);
     }
     return map;
-  }, [catalog.skills]);
+  }, [catalog.skills, lang]);
+
+  const skills = useMemo(() => [...skillById.values()], [skillById]);
 
   const activePipeline = useMemo(
     () =>
@@ -280,6 +355,14 @@ export function AiWorkflowShowcase({
     return activePipeline.steps ?? activePipeline.orchestrates ?? [];
   }, [activePipeline]);
 
+  // Only `steps` pipelines are a true sequence; `orchestrates` may run in parallel.
+  const isSequentialPipeline = Boolean(activePipeline?.steps);
+
+  const pipelineDescription =
+    (lang === "tr" && activePipeline
+      ? pipelineDescriptionsTr[activePipeline.id]
+      : undefined) ?? activePipeline?.description;
+
   const inspectedSkill = useMemo(() => {
     if (selectedSkillId && pipelineStepIds.includes(selectedSkillId)) {
       return skillById.get(selectedSkillId);
@@ -288,20 +371,20 @@ export function AiWorkflowShowcase({
       return skillById.get(activePipeline.entrySkill);
     }
     const firstId = pipelineStepIds[0];
-    return firstId ? skillById.get(firstId) : catalog.skills[0];
-  }, [selectedSkillId, pipelineStepIds, activePipeline, skillById, catalog.skills]);
+    return firstId ? skillById.get(firstId) : skills[0];
+  }, [selectedSkillId, pipelineStepIds, activePipeline, skillById, skills]);
 
   const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = { all: catalog.skills.length };
-    for (const skill of catalog.skills) {
+    const counts: Record<string, number> = { all: skills.length };
+    for (const skill of skills) {
       counts[skill.category] = (counts[skill.category] ?? 0) + 1;
     }
     return counts;
-  }, [catalog.skills]);
+  }, [skills]);
 
   const filteredSkills = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return catalog.skills.filter((skill) => {
+    return skills.filter((skill) => {
       if (activeCategory !== "all" && skill.category !== activeCategory) {
         return false;
       }
@@ -314,7 +397,7 @@ export function AiWorkflowShowcase({
         skill.tags.some((tag) => tag.toLowerCase().includes(q))
       );
     });
-  }, [catalog.skills, activeCategory, query]);
+  }, [skills, activeCategory, query]);
 
   const filteredRituals = useMemo(() => {
     const q = ritualQuery.trim().toLowerCase();
@@ -380,9 +463,28 @@ export function AiWorkflowShowcase({
 
   const workspaceTabs: { id: WorkspaceTab; label: string; count?: number }[] = [
     { id: "overview", label: t.tabOverview },
-    { id: "skills", label: t.tabSkills, count: catalog.skills.length },
+    { id: "skills", label: t.tabSkills, count: skills.length },
     { id: "rituals", label: t.tabRituals, count: agenticRituals.length },
   ];
+
+  // WAI-ARIA tabs: arrow keys move between tabs, Home/End jump to the edges.
+  const handleTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const index = workspaceTabs.findIndex((tab) => tab.id === activeTab);
+    const last = workspaceTabs.length - 1;
+    const nextIndex = {
+      ArrowRight: index === last ? 0 : index + 1,
+      ArrowLeft: index === 0 ? last : index - 1,
+      Home: 0,
+      End: last,
+    }[event.key];
+    if (nextIndex === undefined) return;
+    event.preventDefault();
+    const nextId = workspaceTabs[nextIndex].id;
+    selectTab(nextId);
+    document.getElementById(`tab-${nextId}`)?.focus();
+  };
+
+  const principles = t.principles(catalog.supportedTools.length);
 
   return (
     <main className="min-h-screen bg-bg">
@@ -390,7 +492,7 @@ export function AiWorkflowShowcase({
         {/* Hero — Asymmetric 12-col split on xl+ */}
         <header className="mb-10 xl:grid xl:grid-cols-12 xl:gap-10 xl:items-end">
           <div className="xl:col-span-7 mb-7 xl:mb-0">
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
               <h1 className="text-3xl font-bold tracking-tight text-text font-serif text-balance">
                 {t.title}
               </h1>
@@ -398,20 +500,24 @@ export function AiWorkflowShowcase({
                 href={repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="xl:hidden inline-flex items-center gap-2 font-mono text-xs px-3.5 py-2 rounded-xl bg-text text-bg hover:opacity-90 transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                className={`xl:hidden inline-flex items-center gap-2 text-xs font-medium px-3.5 py-2 rounded-xl bg-text text-bg hover:opacity-90 transition-opacity duration-150 ${FOCUS_RING} focus-visible:ring-offset-2 focus-visible:ring-offset-bg`}
               >
                 <FaGithub className="w-3.5 h-3.5" />
                 <span>{t.githubCta}</span>
               </a>
             </div>
 
+            <p className="font-serif text-lg text-text text-balance mb-3">
+              {t.tagline}
+            </p>
+
             <p className="text-sm sm:text-base text-text-muted leading-relaxed max-w-[65ch] text-pretty mb-5">
               {t.subtitle}
             </p>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-text-faint tabular-nums">
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-faint tabular-nums">
               <span>
-                {catalog.skills.length} {t.skillsUnit}
+                {skills.length} {t.skillsUnit}
               </span>
               <span aria-hidden="true">/</span>
               <span>
@@ -423,16 +529,7 @@ export function AiWorkflowShowcase({
               </span>
               <span aria-hidden="true">/</span>
               <span>{catalog.license}</span>
-              <span aria-hidden="true">/</span>
-              <a
-                href={repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-text-muted hover:text-accent underline underline-offset-4 decoration-border hover:decoration-accent transition-colors duration-150"
-              >
-                {catalog.repo}
-              </a>
-            </div>
+            </p>
           </div>
 
           {/* Right column on xl+: GitHub CTA + Quick Install */}
@@ -442,7 +539,7 @@ export function AiWorkflowShowcase({
                 href={repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 font-mono text-xs px-3.5 py-2 rounded-xl bg-text text-bg hover:opacity-90 transition-opacity duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                className={`inline-flex items-center gap-2 text-xs font-medium px-3.5 py-2 rounded-xl bg-text text-bg hover:opacity-90 transition-opacity duration-150 ${FOCUS_RING} focus-visible:ring-offset-2 focus-visible:ring-offset-bg`}
               >
                 <FaGithub className="w-3.5 h-3.5" />
                 <span>{t.githubCta}</span>
@@ -450,7 +547,7 @@ export function AiWorkflowShowcase({
             </div>
             <div className="rounded-2xl border border-border bg-bg-secondary p-4">
               <div className="flex items-center justify-between gap-3 mb-2.5">
-                <span className="font-mono text-xs text-text-faint">
+                <span className="text-xs font-medium text-text-muted">
                   {t.quickInstall}
                 </span>
                 <CopyButton
@@ -470,14 +567,24 @@ export function AiWorkflowShowcase({
                   ))}
                 </code>
               </pre>
+              <div className="mt-3 pt-3 border-t border-border space-y-1.5 text-xs text-text-muted leading-relaxed">
+                <p>{t.installNote}</p>
+                <p>
+                  {t.firstRunLabel}{" "}
+                  <code className="font-mono text-accent">
+                    {FIRST_COMMAND} {t.firstRunArg}
+                  </code>
+                </p>
+              </div>
             </div>
           </div>
         </header>
 
-        {/* Primary 3-Tab Workspace Switcher — Zero Scrollbar */}
+        {/* Primary 3-Tab Workspace Switcher */}
         <div
           role="tablist"
           aria-label={t.tabsLabel}
+          onKeyDown={handleTabKeyDown}
           className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-border mb-10"
         >
           {workspaceTabs.map((tab) => {
@@ -485,11 +592,14 @@ export function AiWorkflowShowcase({
             return (
               <button
                 key={tab.id}
+                id={`tab-${tab.id}`}
                 type="button"
                 role="tab"
                 aria-selected={active}
+                aria-controls={`panel-${tab.id}`}
+                tabIndex={active ? 0 : -1}
                 onClick={() => selectTab(tab.id)}
-                className={`relative inline-flex items-center gap-2 pb-3 text-sm whitespace-nowrap transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-t ${
+                className={`relative inline-flex items-center gap-2 pb-3 text-sm whitespace-nowrap transition-colors duration-150 cursor-pointer rounded-t ${FOCUS_RING} ${
                   active
                     ? "text-text font-medium after:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-accent"
                     : "text-text-muted hover:text-text"
@@ -498,7 +608,7 @@ export function AiWorkflowShowcase({
                 <span>{tab.label}</span>
                 {tab.count !== undefined && (
                   <span
-                    className={`font-mono text-[11px] px-1.5 py-0.5 rounded-md tabular-nums ${
+                    className={`text-xs px-1.5 py-0.5 rounded-md tabular-nums ${
                       active
                         ? "bg-accent/12 text-accent"
                         : "bg-bg-secondary text-text-faint"
@@ -514,21 +624,25 @@ export function AiWorkflowShowcase({
 
         {/* TAB 1: Overview — Interactive Pipelines + Principles + Supported Tools */}
         {activeTab === "overview" && (
-          <div role="tabpanel">
+          <div
+            role="tabpanel"
+            id="panel-overview"
+            aria-labelledby="tab-overview"
+          >
             <section className="mb-14">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
                 <div>
                   <h2 className="font-serif text-xl font-semibold text-text">
                     {t.pipelineHeading}
                   </h2>
-                  <p className="text-xs text-text-faint mt-1">
+                  <p className="text-xs text-text-muted mt-1">
                     {t.pipelineHint}
                   </p>
                 </div>
 
                 {/* Pipeline switcher */}
                 <div
-                  role="tablist"
+                  role="group"
                   aria-label={t.pipelineHeading}
                   className="inline-flex items-center gap-1 p-1 rounded-xl bg-bg-secondary border border-border self-start shrink-0"
                 >
@@ -538,16 +652,15 @@ export function AiWorkflowShowcase({
                       <button
                         key={pipeline.id}
                         type="button"
-                        role="tab"
-                        aria-selected={active}
+                        aria-pressed={active}
                         onClick={() => handlePipelineChange(pipeline.id)}
-                        className={`font-mono text-xs px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                        className={`text-xs px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors duration-150 cursor-pointer ${FOCUS_RING} ${
                           active
                             ? "bg-bg text-text font-medium shadow-xs"
                             : "text-text-muted hover:text-text"
                         }`}
                       >
-                        {pipelineTabLabels[pipeline.id] ?? pipeline.title}
+                        {pipelineTabLabels[lang][pipeline.id] ?? pipeline.title}
                       </button>
                     );
                   })}
@@ -558,26 +671,32 @@ export function AiWorkflowShowcase({
                 <div className="rounded-2xl border border-border bg-bg-secondary/60 p-5 xl:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <p className="text-sm text-text-muted max-w-[65ch]">
-                      {activePipeline.description}
+                      {pipelineDescription}
                     </p>
                     {activePipeline.entrySkill && (
                       <button
                         type="button"
+                        aria-pressed={
+                          inspectedSkill?.id === activePipeline.entrySkill
+                        }
                         onClick={() =>
                           setSelectedSkillId(activePipeline.entrySkill!)
                         }
-                        className={`font-mono text-xs px-2.5 py-1 rounded-lg border transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                        className={`text-xs px-2.5 py-1 rounded-lg border transition-colors duration-150 cursor-pointer ${FOCUS_RING} ${
                           inspectedSkill?.id === activePipeline.entrySkill
                             ? "border-accent bg-accent/10 text-accent"
                             : "border-border bg-bg text-text-muted hover:text-text"
                         }`}
                       >
-                        {t.entryLabel}: /{activePipeline.entrySkill}
+                        {t.entryLabel}:{" "}
+                        <span className="font-mono">
+                          /{activePipeline.entrySkill}
+                        </span>
                       </button>
                     )}
                   </div>
 
-                  {/* Ordered Step Rail */}
+                  {/* Step Rail — numbered only when the pipeline is a true sequence */}
                   <div className="flex flex-wrap items-center gap-2 mb-5">
                     {pipelineStepIds.map((stepId, index) => {
                       const shortName = stepId.replace(/^erdemuslu-/, "");
@@ -586,20 +705,23 @@ export function AiWorkflowShowcase({
                         <button
                           key={stepId}
                           type="button"
+                          aria-pressed={isSelected}
                           onClick={() => setSelectedSkillId(stepId)}
-                          className={`inline-flex items-center gap-2 font-mono text-xs px-3 py-1.5 rounded-xl border transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                          className={`inline-flex items-center gap-2 font-mono text-xs px-3 py-1.5 rounded-xl border transition-colors duration-150 cursor-pointer ${FOCUS_RING} ${
                             isSelected
                               ? "border-accent bg-accent text-bg font-medium"
                               : "border-border bg-bg text-text-muted hover:text-text hover:border-text-faint"
                           }`}
                         >
-                          <span
-                            className={`tabular-nums text-[11px] ${
-                              isSelected ? "opacity-80" : "text-text-faint"
-                            }`}
-                          >
-                            {String(index + 1).padStart(2, "0")}
-                          </span>
+                          {isSequentialPipeline && (
+                            <span
+                              className={`tabular-nums ${
+                                isSelected ? "opacity-80" : "text-text-faint"
+                              }`}
+                            >
+                              {String(index + 1).padStart(2, "0")}
+                            </span>
+                          )}
                           <span>{shortName}</span>
                         </button>
                       );
@@ -615,7 +737,7 @@ export function AiWorkflowShowcase({
                             <code className="font-mono text-sm font-medium text-accent">
                               /{inspectedSkill.id}
                             </code>
-                            <span className="font-mono text-[11px] px-2 py-0.5 rounded-md border border-border text-text-faint">
+                            <span className="text-xs px-2 py-0.5 rounded-md border border-border text-text-muted">
                               {inspectedSkill.invocation === "manual"
                                 ? t.modeManual
                                 : t.modeAuto}
@@ -635,14 +757,14 @@ export function AiWorkflowShowcase({
                             href={skillGithubUrl(inspectedSkill.path)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-mono text-xs px-2.5 py-1 rounded-lg border border-border text-text-muted hover:text-accent hover:border-accent/50 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                            className={`inline-flex items-center gap-1 font-mono text-xs px-2.5 py-1 rounded-lg border border-border text-text-muted hover:text-accent hover:border-accent/50 transition-colors duration-150 ${FOCUS_RING}`}
                           >
                             <span>{t.viewSource}</span>
                             <HiExternalLink className="w-3 h-3" />
                           </a>
                         </div>
                       </div>
-                      <p className="text-xs italic text-text-faint mb-2">
+                      <p className="text-sm italic text-text-muted mb-2">
                         &ldquo;{inspectedSkill.question}&rdquo;
                       </p>
                       <p className="text-sm text-text-muted leading-relaxed max-w-[70ch]">
@@ -662,7 +784,7 @@ export function AiWorkflowShowcase({
                   {t.principlesHeading}
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 border-t border-border">
-                  {t.principles.map((item, idx) => (
+                  {principles.map((item, idx) => (
                     <div
                       key={item.title}
                       className={`py-5 border-b border-border ${
@@ -672,7 +794,7 @@ export function AiWorkflowShowcase({
                       <h3 className="text-sm font-semibold text-text mb-1.5">
                         {item.title}
                       </h3>
-                      <p className="text-xs text-text-muted leading-relaxed">
+                      <p className="text-sm text-text-muted leading-relaxed">
                         {item.body}
                       </p>
                     </div>
@@ -688,7 +810,7 @@ export function AiWorkflowShowcase({
                 <div className="subtle-scroll overflow-x-auto rounded-2xl border border-border">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-border bg-bg-secondary/70 font-mono text-[11px] uppercase tracking-wider text-text-faint">
+                      <tr className="border-b border-border bg-bg-secondary/70 text-xs text-text-muted">
                         <th className="py-2.5 px-4 font-medium">{t.colTool}</th>
                         <th className="py-2.5 px-4 font-medium">{t.colDir}</th>
                         <th className="py-2.5 px-4 font-medium">
@@ -720,7 +842,12 @@ export function AiWorkflowShowcase({
 
         {/* TAB 2: Full Skill Catalog — 2-column editorial grid on xl+ */}
         {activeTab === "skills" && (
-          <section role="tabpanel" className="mb-14">
+          <section
+            role="tabpanel"
+            id="panel-skills"
+            aria-labelledby="tab-skills"
+            className="mb-14"
+          >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
               <h2 className="font-serif text-xl font-semibold text-text">
                 {t.catalogHeading}
@@ -737,50 +864,39 @@ export function AiWorkflowShowcase({
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={t.searchPlaceholder}
                   aria-label={t.searchPlaceholder}
-                  className="w-full font-mono text-xs pl-8 pr-8 py-2 rounded-xl border border-border bg-bg-secondary/60 text-text placeholder:text-text-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className={`w-full text-sm pl-8 pr-8 py-2 rounded-xl border border-border bg-bg-secondary/60 text-text placeholder:text-text-faint ${FOCUS_RING}`}
                 />
                 {query && (
-                  <button
-                    type="button"
+                  <ClearSearchButton
                     onClick={() => setQuery("")}
-                    aria-label={t.clearSearch}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-faint hover:text-text cursor-pointer p-0.5"
-                  >
-                    <HiX className="w-3.5 h-3.5" />
-                  </button>
+                    label={t.clearSearch}
+                  />
                 )}
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-1.5 mb-6">
-              <button
-                type="button"
-                onClick={() => setActiveCategory("all")}
-                className={`inline-flex items-center gap-1.5 font-mono text-xs px-3 py-1.5 rounded-full border transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                  activeCategory === "all"
-                    ? "border-text bg-text text-bg"
-                    : "border-border text-text-muted hover:text-text hover:border-text-faint"
-                }`}
-              >
-                <span>{t.allCategory}</span>
-                <span className="tabular-nums opacity-75">
-                  {categoryCounts.all ?? 0}
-                </span>
-              </button>
-              {catalog.categories.map((cat) => {
+            <div className="flex flex-wrap gap-1.5 mb-3">
+              {[
+                { id: "all", label: t.allCategory },
+                ...catalog.categories.map((cat) => ({
+                  id: cat.id,
+                  label: getCategoryLabel(cat.id, cat.label),
+                })),
+              ].map((cat) => {
                 const active = activeCategory === cat.id;
                 return (
                   <button
                     key={cat.id}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => setActiveCategory(cat.id)}
-                    className={`inline-flex items-center gap-1.5 font-mono text-xs px-3 py-1.5 rounded-full border transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                    className={`inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border transition-colors duration-150 cursor-pointer ${FOCUS_RING} ${
                       active
                         ? "border-text bg-text text-bg"
                         : "border-border text-text-muted hover:text-text hover:border-text-faint"
                     }`}
                   >
-                    <span>{getCategoryLabel(cat.id, cat.label)}</span>
+                    <span>{cat.label}</span>
                     <span className="tabular-nums opacity-75">
                       {categoryCounts[cat.id] ?? 0}
                     </span>
@@ -789,23 +905,20 @@ export function AiWorkflowShowcase({
               })}
             </div>
 
+            <p className="text-xs text-text-muted leading-relaxed mb-6 max-w-[75ch]">
+              {t.catalogLegend}
+            </p>
+
             {filteredSkills.length === 0 ? (
-              <div className="rounded-2xl border border-border bg-bg-secondary/40 px-6 py-10 text-center">
-                <p className="text-sm font-medium text-text mb-1">
-                  {t.emptyTitle}
-                </p>
-                <p className="text-xs text-text-muted mb-4">{t.emptyBody}</p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveCategory("all");
-                    setQuery("");
-                  }}
-                  className="font-mono text-xs px-3 py-1.5 rounded-lg border border-border bg-bg text-text hover:border-text-faint transition-colors duration-150 cursor-pointer"
-                >
-                  {t.clearFilters}
-                </button>
-              </div>
+              <EmptyState
+                title={t.emptyTitle}
+                body={t.emptyBody}
+                actionLabel={t.clearFilters}
+                onAction={() => {
+                  setActiveCategory("all");
+                  setQuery("");
+                }}
+              />
             ) : (
               <ul className="grid grid-cols-1 xl:grid-cols-2 xl:gap-x-10 border-t border-border">
                 {filteredSkills.map((skill) => (
@@ -813,21 +926,16 @@ export function AiWorkflowShowcase({
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2 mb-1">
-                          <a
-                            href={skillGithubUrl(skill.path)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-mono text-xs font-medium text-accent hover:text-accent-hover underline-offset-4 hover:underline"
-                          >
+                          <code className="font-mono text-xs font-medium text-accent">
                             /{skill.id}
-                          </a>
-                          <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-bg-secondary text-text-faint">
+                          </code>
+                          <span className="text-xs px-1.5 py-0.5 rounded bg-bg-secondary text-text-muted">
                             {skill.invocation === "manual"
                               ? t.modeManual
                               : t.modeAuto}
                           </span>
                           {skill.hasReferences && (
-                            <span className="font-mono text-[11px] text-text-faint">
+                            <span className="text-xs text-text-faint">
                               {t.refsBadge}
                             </span>
                           )}
@@ -835,7 +943,10 @@ export function AiWorkflowShowcase({
                         <p className="text-sm font-medium text-text mb-1">
                           {skill.title}
                         </p>
-                        <p className="text-xs text-text-muted leading-relaxed">
+                        <p className="text-sm italic text-text-muted mb-1">
+                          &ldquo;{skill.question}&rdquo;
+                        </p>
+                        <p className="text-sm text-text-muted leading-relaxed">
                           {skill.summary}
                         </p>
                       </div>
@@ -845,7 +956,7 @@ export function AiWorkflowShowcase({
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`${skill.id} ${t.viewSource}`}
-                        className="inline-flex items-center gap-1 font-mono text-xs text-text-faint hover:text-accent transition-colors duration-150 shrink-0 mt-0.5"
+                        className={`inline-flex items-center gap-1 font-mono text-xs text-text-muted hover:text-accent transition-colors duration-150 shrink-0 mt-0.5 rounded ${FOCUS_RING}`}
                       >
                         <span>{t.viewSource}</span>
                         <HiExternalLink className="w-3 h-3" />
@@ -858,16 +969,21 @@ export function AiWorkflowShowcase({
           </section>
         )}
 
-        {/* TAB 3: 15 Agentic Rituals — Master-Detail Split on xl+, Accordion on < xl */}
+        {/* TAB 3: Agentic Rituals — Master-Detail Split on xl+, Accordion on < xl */}
         {activeTab === "rituals" && (
-          <section role="tabpanel" className="mb-14">
+          <section
+            role="tabpanel"
+            id="panel-rituals"
+            aria-labelledby="tab-rituals"
+            className="mb-14"
+          >
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
               <div className="max-w-[65ch]">
                 <h2 className="font-serif text-xl font-semibold text-text text-balance">
-                  {t.ritualsHeading}
+                  {t.ritualsHeading(agenticRituals.length)}
                 </h2>
-                <p className="text-xs sm:text-sm text-text-muted mt-1.5 leading-relaxed">
-                  {t.ritualsSubtitle}
+                <p className="text-sm text-text-muted mt-1.5 leading-relaxed">
+                  {t.ritualsSubtitle(agenticRituals.length)}
                 </p>
               </div>
 
@@ -883,24 +999,20 @@ export function AiWorkflowShowcase({
                     onChange={(e) => setRitualQuery(e.target.value)}
                     placeholder={t.ritualsSearchPlaceholder}
                     aria-label={t.ritualsSearchPlaceholder}
-                    className="w-full font-mono text-xs pl-8 pr-8 py-2 rounded-xl border border-border bg-bg-secondary/60 text-text placeholder:text-text-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    className={`w-full text-sm pl-8 pr-8 py-2 rounded-xl border border-border bg-bg-secondary/60 text-text placeholder:text-text-faint ${FOCUS_RING}`}
                   />
                   {ritualQuery && (
-                    <button
-                      type="button"
+                    <ClearSearchButton
                       onClick={() => setRitualQuery("")}
-                      aria-label={t.clearSearch}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-faint hover:text-text cursor-pointer p-0.5"
-                    >
-                      <HiX className="w-3.5 h-3.5" />
-                    </button>
+                      label={t.clearSearch}
+                    />
                   )}
                 </div>
 
                 <button
                   type="button"
                   onClick={toggleAllRituals}
-                  className="xl:hidden font-mono text-xs px-3 py-2 rounded-xl border border-border bg-bg-secondary/60 text-text-muted hover:text-text hover:border-text-faint transition-colors duration-150 cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className={`xl:hidden text-xs px-3 py-2 rounded-xl border border-border bg-bg-secondary/60 text-text-muted hover:text-text hover:border-text-faint transition-colors duration-150 cursor-pointer shrink-0 ${FOCUS_RING}`}
                 >
                   {allVisibleRitualsOpen ? t.collapseAll : t.expandAll}
                 </button>
@@ -908,19 +1020,12 @@ export function AiWorkflowShowcase({
             </div>
 
             {filteredRituals.length === 0 ? (
-              <div className="rounded-2xl border border-border bg-bg-secondary/40 px-6 py-10 text-center">
-                <p className="text-sm font-medium text-text mb-1">
-                  {t.emptyTitle}
-                </p>
-                <p className="text-xs text-text-muted mb-4">{t.emptyBody}</p>
-                <button
-                  type="button"
-                  onClick={() => setRitualQuery("")}
-                  className="font-mono text-xs px-3 py-1.5 rounded-lg border border-border bg-bg text-text hover:border-text-faint transition-colors duration-150 cursor-pointer"
-                >
-                  {t.clearFilters}
-                </button>
-              </div>
+              <EmptyState
+                title={t.emptyTitle}
+                body={t.emptyBody}
+                actionLabel={t.clearFilters}
+                onAction={() => setRitualQuery("")}
+              />
             ) : (
               <>
                 {/* Desktop xl+: Master-Detail Split */}
@@ -933,26 +1038,26 @@ export function AiWorkflowShowcase({
                           <button
                             type="button"
                             onClick={() => setSelectedRitualId(ritual.id)}
-                            aria-current={isActive ? "true" : undefined}
-                            className={`w-full py-3 px-3 -mx-3 text-left flex items-baseline gap-3 rounded-xl transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                            aria-pressed={isActive}
+                            className={`w-full py-3 px-3 -mx-3 text-left flex items-baseline gap-3 rounded-xl transition-colors duration-150 cursor-pointer ${FOCUS_RING} ${
                               isActive
                                 ? "bg-bg-secondary text-text"
                                 : "hover:bg-bg-secondary/50 text-text-muted hover:text-text"
                             }`}
                           >
                             <span
-                              className={`font-mono text-xs tabular-nums shrink-0 ${
+                              className={`text-xs tabular-nums shrink-0 ${
                                 isActive ? "text-accent" : "text-text-faint"
                               }`}
                             >
                               {ritual.number}
                             </span>
                             <div className="min-w-0 flex-1">
-                              <span className="block font-mono text-[11px] text-accent">
+                              <span className="block text-xs text-accent">
                                 {ritual.author}
                               </span>
                               <span
-                                className={`block text-xs mt-0.5 leading-snug ${
+                                className={`block text-sm mt-0.5 leading-snug ${
                                   isActive
                                     ? "font-medium text-text"
                                     : "text-text-muted"
@@ -970,9 +1075,9 @@ export function AiWorkflowShowcase({
                   {activeRitual && (
                     <article className="xl:col-span-7 xl:sticky xl:top-24 rounded-2xl border border-border bg-bg-secondary/60 p-7 space-y-5">
                       <div>
-                        <div className="flex items-center gap-2.5 font-mono text-xs mb-2">
+                        <div className="flex items-center gap-2.5 text-xs mb-2">
                           <span className="text-text-faint tabular-nums">
-                            {activeRitual.number} / 15
+                            {activeRitual.number} / {agenticRituals.length}
                           </span>
                           <span aria-hidden="true" className="text-border">
                             |
@@ -992,7 +1097,7 @@ export function AiWorkflowShowcase({
 
                       <div className="pt-4 border-t border-border space-y-3">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="font-mono text-xs text-text-faint mr-1">
+                          <span className="text-xs text-text-muted mr-1">
                             {t.ritualsMappedLabel}:
                           </span>
                           {activeRitual.mappedSkills.map((skillId) => {
@@ -1006,7 +1111,7 @@ export function AiWorkflowShowcase({
                                 href={href}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="font-mono text-xs px-2.5 py-1 rounded-lg border border-border bg-bg text-accent hover:border-accent/50 transition-colors duration-150"
+                                className={`font-mono text-xs px-2.5 py-1 rounded-lg border border-border bg-bg text-accent hover:border-accent/50 transition-colors duration-150 ${FOCUS_RING}`}
                               >
                                 /{skillId}
                               </a>
@@ -1015,7 +1120,7 @@ export function AiWorkflowShowcase({
                         </div>
 
                         <div className="space-y-1.5">
-                          <span className="block font-mono text-xs text-text-faint">
+                          <span className="block text-xs text-text-muted">
                             {t.ritualsSourcesLabel}:
                           </span>
                           <ul className="space-y-1.5">
@@ -1025,7 +1130,7 @@ export function AiWorkflowShowcase({
                                   href={source.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1.5 text-xs text-text-muted hover:text-accent underline underline-offset-4 decoration-border hover:decoration-accent transition-colors duration-150"
+                                  className="inline-flex items-center gap-1.5 text-sm text-text-muted hover:text-accent underline underline-offset-4 decoration-border hover:decoration-accent transition-colors duration-150"
                                 >
                                   <span>{source.label}</span>
                                   <HiExternalLink className="w-3 h-3 shrink-0" />
@@ -1049,14 +1154,14 @@ export function AiWorkflowShowcase({
                           type="button"
                           onClick={() => toggleRitual(ritual.id)}
                           aria-expanded={isOpen}
-                          className="w-full py-3.5 text-left flex items-start sm:items-center justify-between gap-3 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset rounded-lg"
+                          className={`w-full py-3.5 text-left flex items-start sm:items-center justify-between gap-3 cursor-pointer group rounded-lg focus-visible:ring-inset ${FOCUS_RING}`}
                         >
                           <div className="flex items-baseline gap-3 min-w-0 flex-1">
-                            <span className="font-mono text-xs text-text-faint tabular-nums shrink-0">
+                            <span className="text-xs text-text-faint tabular-nums shrink-0">
                               {ritual.number}
                             </span>
                             <div className="min-w-0 flex-1">
-                              <span className="font-mono text-xs text-accent mr-2">
+                              <span className="text-xs text-accent mr-2">
                                 {ritual.author}
                               </span>
                               <span className="text-sm font-medium text-text group-hover:text-accent transition-colors duration-150">
@@ -1074,12 +1179,12 @@ export function AiWorkflowShowcase({
 
                         {isOpen && (
                           <div className="pb-5 pl-7 sm:pl-8 pr-2 space-y-3.5">
-                            <p className="text-xs sm:text-sm text-text-muted leading-relaxed max-w-[65ch]">
+                            <p className="text-sm text-text-muted leading-relaxed max-w-[65ch]">
                               {ritual.summary[lang]}
                             </p>
 
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="font-mono text-[11px] text-text-faint mr-1">
+                              <span className="text-xs text-text-muted mr-1">
                                 {t.ritualsMappedLabel}:
                               </span>
                               {ritual.mappedSkills.map((skillId) => {
@@ -1093,7 +1198,7 @@ export function AiWorkflowShowcase({
                                     href={href}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="font-mono text-[11px] px-2 py-0.5 rounded-md border border-border bg-bg-secondary/70 text-accent hover:border-accent/50 transition-colors duration-150"
+                                    className={`font-mono text-xs px-2 py-0.5 rounded-md border border-border bg-bg-secondary/70 text-accent hover:border-accent/50 transition-colors duration-150 ${FOCUS_RING}`}
                                   >
                                     /{skillId}
                                   </a>
@@ -1102,7 +1207,7 @@ export function AiWorkflowShowcase({
                             </div>
 
                             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-                              <span className="font-mono text-[11px] text-text-faint">
+                              <span className="text-xs text-text-muted">
                                 {t.ritualsSourcesLabel}:
                               </span>
                               {ritual.sources.map((source) => (
@@ -1111,7 +1216,7 @@ export function AiWorkflowShowcase({
                                   href={source.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 text-xs text-text-muted hover:text-accent underline underline-offset-4 decoration-border hover:decoration-accent transition-colors duration-150"
+                                  className="inline-flex items-center gap-1 text-sm text-text-muted hover:text-accent underline underline-offset-4 decoration-border hover:decoration-accent transition-colors duration-150"
                                 >
                                   <span>{source.label}</span>
                                   <HiExternalLink className="w-3 h-3 shrink-0" />
@@ -1127,18 +1232,16 @@ export function AiWorkflowShowcase({
               </>
             )}
 
-            <p className="font-mono text-[11px] text-text-faint mt-4">
-              {t.ritualsNote}
-            </p>
+            <p className="text-xs text-text-faint mt-4">{t.ritualsNote}</p>
           </section>
         )}
 
         {/* Footer */}
         <footer className="pt-8 border-t border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <p className="font-mono text-xs text-text-faint">{t.liveNote}</p>
+          <p className="text-xs text-text-faint">{t.liveNote}</p>
           <Link
             href="/"
-            className="font-mono text-xs text-text-muted hover:text-accent transition-colors duration-150"
+            className={`text-xs text-text-muted hover:text-accent transition-colors duration-150 rounded ${FOCUS_RING}`}
           >
             &larr; {t.backHome}
           </Link>
