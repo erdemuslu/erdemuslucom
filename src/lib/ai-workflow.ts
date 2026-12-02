@@ -47,6 +47,14 @@ export interface AiWorkflowCatalog {
 
 const RAW_CATALOG_URL =
   "https://raw.githubusercontent.com/erdemuslu/ai-workflow/main/catalog.json";
+const CATALOG_REVALIDATE_SECONDS = 300;
+
+function getCatalogUrl(): string {
+  const deploySha = process.env.VERCEL_GIT_COMMIT_SHA;
+  return deploySha
+    ? `${RAW_CATALOG_URL}?v=${encodeURIComponent(deploySha.slice(0, 12))}`
+    : RAW_CATALOG_URL;
+}
 
 function isValidCatalog(data: unknown): data is AiWorkflowCatalog {
   if (!data || typeof data !== "object") return false;
@@ -62,8 +70,8 @@ function isValidCatalog(data: unknown): data is AiWorkflowCatalog {
 
 export async function getAiWorkflowCatalog(): Promise<AiWorkflowCatalog> {
   try {
-    const res = await fetch(RAW_CATALOG_URL, {
-      next: { revalidate: 3600 },
+    const res = await fetch(getCatalogUrl(), {
+      next: { revalidate: CATALOG_REVALIDATE_SECONDS },
     });
     if (res.ok) {
       const json: unknown = await res.json();

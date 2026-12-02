@@ -114,7 +114,7 @@ const uiCopy = {
     colDir: "Bağlanan Dizin",
     colTrigger: "Tetikleme",
     liveNote:
-      "Skill kataloğu erdemuslu/ai-workflow reposundaki catalog.json'dan saatte bir güncellenir; erişilemezse son kayıtlı kopya gösterilir.",
+      "Skill kataloğu erdemuslu/ai-workflow reposundaki catalog.json'dan 5 dakikada bir güncellenir; erişilemezse son kayıtlı kopya gösterilir.",
   },
   en: {
     backHome: "Home",
@@ -188,7 +188,7 @@ const uiCopy = {
     colDir: "Linked Directory",
     colTrigger: "Invocation",
     liveNote:
-      "The skill catalog syncs hourly from catalog.json in erdemuslu/ai-workflow; if it is unreachable, the last saved snapshot is shown.",
+      "The skill catalog syncs every 5 minutes from catalog.json in erdemuslu/ai-workflow; if it is unreachable, the last saved snapshot is shown.",
   },
 };
 
