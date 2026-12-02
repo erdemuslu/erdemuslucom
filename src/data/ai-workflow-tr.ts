@@ -152,13 +152,6 @@ export const skillCopyTr: Record<string, SkillCopyTr> = {
     summary:
       "Hataları önce git geçmişinden araştırır (çalışma ağacı, branch logu, blame, pickaxe, bisect) ve cerrahi bir yama, güvenli bir revert ya da sıfırdan çözüm planı sunar.",
   },
-  "erdemuslu-diff-tasks": {
-    title: "Koddan Göreve Tersine Üretici",
-    question:
-      "Halihazırda yazılmış branch değişikliklerini ürün seviyesinde temiz görevlere nasıl dönüştürürüm?",
-    summary:
-      "Aktif kod diff'lerini kod referansı içermeyen, ürün dilinde Jira/Linear/GitHub görev ve alt görevlerine çevirir; onay gelene kadar yalnızca taslak üretir.",
-  },
   "erdemuslu-doc": {
     title: "Derinlemesine Özellik Analizcisi & Belgeleyici",
     question: "Bu özellik ya da modül uçtan uca gerçekte nasıl çalışıyor?",
