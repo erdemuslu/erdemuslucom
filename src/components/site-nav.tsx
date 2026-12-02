@@ -1,11 +1,138 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { HiMenu, HiMoon, HiSun, HiX } from "react-icons/hi";
 import { useLanguage } from "./language-provider";
+
+const MONOGRAM = "EU";
+const SCRAMBLE_CHARS = "01/>_#*$EU";
+const IDLE_INTERVAL_MS = 9000;
+const PULSE_DURATION_MS = 650;
+
+function BrandAvatar({ onClick }: { onClick: () => void }) {
+  const [displayText, setDisplayText] = useState(MONOGRAM);
+  const [pulsing, setPulsing] = useState(false);
+  const activeRef = useRef(false);
+  const scrambleTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const pulseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const prefersReducedMotion = () =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const runScramble = useCallback(() => {
+    if (prefersReducedMotion()) {
+      setDisplayText(MONOGRAM);
+      return;
+    }
+
+    if (scrambleTimerRef.current) {
+      clearInterval(scrambleTimerRef.current);
+    }
+
+    let step = 0;
+    scrambleTimerRef.current = setInterval(() => {
+      step += 1;
+      if (step >= 6) {
+        setDisplayText(MONOGRAM);
+        if (scrambleTimerRef.current) {
+          clearInterval(scrambleTimerRef.current);
+          scrambleTimerRef.current = null;
+        }
+        return;
+      }
+
+      setDisplayText(
+        MONOGRAM.split("")
+          .map((char, idx) =>
+            step > idx + 3
+              ? char
+              : SCRAMBLE_CHARS[
+                  Math.floor(Math.random() * SCRAMBLE_CHARS.length)
+                ],
+          )
+          .join(""),
+      );
+    }, 38);
+  }, []);
+
+  useEffect(() => {
+    const idleInterval = setInterval(() => {
+      if (activeRef.current || document.hidden || prefersReducedMotion()) {
+        return;
+      }
+
+      setPulsing(true);
+      runScramble();
+
+      if (pulseTimerRef.current) {
+        clearTimeout(pulseTimerRef.current);
+      }
+      pulseTimerRef.current = setTimeout(() => {
+        setPulsing(false);
+      }, PULSE_DURATION_MS);
+    }, IDLE_INTERVAL_MS);
+
+    return () => {
+      clearInterval(idleInterval);
+      if (scrambleTimerRef.current) clearInterval(scrambleTimerRef.current);
+      if (pulseTimerRef.current) clearTimeout(pulseTimerRef.current);
+    };
+  }, [runScramble]);
+
+  const handleEnter = () => {
+    activeRef.current = true;
+    setPulsing(false);
+    if (pulseTimerRef.current) {
+      clearTimeout(pulseTimerRef.current);
+      pulseTimerRef.current = null;
+    }
+    if (scrambleTimerRef.current) {
+      clearInterval(scrambleTimerRef.current);
+      scrambleTimerRef.current = null;
+    }
+    setDisplayText(MONOGRAM);
+  };
+
+  const handleLeave = () => {
+    activeRef.current = false;
+    runScramble();
+  };
+
+  return (
+    <Link
+      href="/"
+      onClick={onClick}
+      onMouseEnter={handleEnter}
+      onMouseLeave={handleLeave}
+      onFocus={handleEnter}
+      onBlur={handleLeave}
+      aria-label="Erdem Uslu"
+      data-pulse={pulsing ? "true" : undefined}
+      className="eu-avatar relative shrink-0 w-[30px] h-[30px] rounded-full overflow-hidden flex items-center justify-center select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+    >
+      <span
+        aria-hidden="true"
+        className="eu-avatar-term absolute inset-0 z-10 flex items-center justify-center font-mono text-[10px] font-semibold tracking-[-0.04em] text-accent"
+      >
+        <span>{displayText}</span>
+        <span className="eu-avatar-cursor inline-block w-[3.5px] h-[8.5px] ml-[1px] rounded-[0.5px] bg-accent" />
+      </span>
+      <Image
+        src="/erdem_uslu.jpg"
+        alt=""
+        width={60}
+        height={60}
+        sizes="30px"
+        priority
+        className="eu-avatar-photo absolute inset-0 z-20 w-full h-full object-cover rounded-full pointer-events-none"
+      />
+    </Link>
+  );
+}
 
 const navLabels = {
   tr: {
@@ -104,21 +231,8 @@ export function SiteNav() {
           }}
         >
           <div className="px-4 h-12 flex items-center justify-between gap-3">
-            {/* Left: Avatar → Home */}
-            <Link
-              href="/"
-              onClick={() => setMenuOpen(false)}
-              aria-label="Erdem Uslu"
-              className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-            >
-              <Image
-                src="/erdem_uslu.jpg"
-                alt="Erdem Uslu"
-                width={28}
-                height={28}
-                className="rounded-full grayscale hover:grayscale-0 transition-[filter] duration-200"
-              />
-            </Link>
+            {/* Left: Terminal EU▌ avatar → Home */}
+            <BrandAvatar onClick={() => setMenuOpen(false)} />
 
             {/* Center: Desktop links */}
             <div className="hidden md:flex items-center gap-0.5 flex-1 justify-center">

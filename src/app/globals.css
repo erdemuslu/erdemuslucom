@@ -147,3 +147,90 @@ html[data-scrolling="true"]::-webkit-scrollbar-thumb {
     }
   }
 }
+
+/* Header terminal brand avatar (default EU▌ -> hover portrait) */
+@keyframes eu-cursor-blink {
+  0%,
+  55% {
+    opacity: 0.95;
+  }
+  56%,
+  100% {
+    opacity: 0.15;
+  }
+}
+
+.eu-avatar {
+  background-color: color-mix(in srgb, var(--accent) 9%, var(--bg-secondary));
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--border));
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent);
+  transition:
+    border-color 260ms ease,
+    box-shadow 300ms ease,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.eu-avatar:hover,
+.eu-avatar:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 75%, transparent);
+  box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.eu-avatar[data-pulse="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.eu-avatar-term {
+  transition:
+    opacity 240ms ease,
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 240ms ease;
+}
+
+.eu-avatar-cursor {
+  animation: eu-cursor-blink 1.15s steps(2, start) infinite;
+}
+
+.eu-avatar-photo {
+  opacity: 0;
+  transform: scale(1.16);
+  filter: grayscale(40%) blur(2px);
+  transition:
+    opacity 260ms ease,
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 340ms ease;
+}
+
+.eu-avatar:hover .eu-avatar-photo,
+.eu-avatar:focus-visible .eu-avatar-photo {
+  opacity: 1;
+  transform: scale(1);
+  filter: grayscale(0%) blur(0);
+}
+
+.eu-avatar:hover .eu-avatar-term,
+.eu-avatar:focus-visible .eu-avatar-term {
+  opacity: 0;
+  transform: scale(0.84);
+  filter: blur(1.5px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eu-avatar,
+  .eu-avatar-term,
+  .eu-avatar-photo {
+    transition: opacity 150ms ease;
+  }
+
+  .eu-avatar-cursor {
+    animation: none;
+  }
+
+  .eu-avatar-photo,
+  .eu-avatar:hover .eu-avatar-term,
+  .eu-avatar:focus-visible .eu-avatar-term {
+    transform: none;
+    filter: none;
+  }
+}
