@@ -16,7 +16,7 @@ const translations = {
     contact: "İletişim",
     aiBannerTitle: "AI Workflow Mimarisi",
     aiBannerBody:
-      "Keşiften PR'a kadar spec-driven 0 → 1 teslimat akışı, 23 açık kaynaklı skill ve ekosistemden 15 agentic ritüel.",
+      "Keşiften PR'a kadar spec-driven 0 → 1 teslimat akışı, 22 açık kaynaklı skill ve ekosistemden 15 agentic ritüel.",
     aiBannerCta: "Mimariyi incele",
     aboutParagraphs: [
       "10 yılı aşkın deneyimimle e-ticaret, SaaS ve lojistik gibi farklı sektörlerde ölçeklenebilir, kullanıcı odaklı ürünler geliştirdim; frontend mimarisi ve ekip liderliği üstlendim. Şu anda HubX bünyesinde Frontend Lead olarak çalışıyor, AI-native mühendislik iş akışları ve sürdürülebilir web ürünleri geliştiriyorum.",
@@ -114,7 +114,7 @@ const translations = {
     contact: "Contact",
     aiBannerTitle: "AI Workflow Architecture",
     aiBannerBody:
-      "A spec-driven 0 → 1 delivery workflow, 23 open-source skills, and 15 distilled agentic engineering rituals.",
+      "A spec-driven 0 → 1 delivery workflow, 22 open-source skills, and 15 distilled agentic engineering rituals.",
     aiBannerCta: "Explore architecture",
     aboutParagraphs: [
       "With over 10 years of experience, I've built scalable, user-centric products across e-commerce, SaaS, and logistics — taking on frontend architecture and team leadership along the way. I'm currently a Frontend Lead at HubX, building AI-native engineering workflows and resilient web products.",
