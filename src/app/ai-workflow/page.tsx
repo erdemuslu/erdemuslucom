@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { AtelierAmbient } from "@/components/atelier-ambient";
+import { AtelierBackLink } from "@/components/atelier-back-link";
 import {
   AiWorkflowShowcase,
   type WorkspaceTab,
@@ -30,5 +32,15 @@ export default async function AiWorkflowPage({
   ]);
   const initialTab: WorkspaceTab =
     tab === "skills" || tab === "rituals" ? tab : "overview";
-  return <AiWorkflowShowcase catalog={catalog} initialTab={initialTab} />;
+  return (
+    <div className="atelier-page">
+      <AtelierAmbient />
+      <div className="atelier-page-content">
+        <div className="page-shell atelier-breadcrumb">
+          <AtelierBackLink />
+        </div>
+        <AiWorkflowShowcase catalog={catalog} initialTab={initialTab} />
+      </div>
+    </div>
+  );
 }

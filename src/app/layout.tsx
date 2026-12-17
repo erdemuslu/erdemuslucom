@@ -1,66 +1,55 @@
 import type { Metadata } from "next";
-import { Inter, Source_Serif_4, JetBrains_Mono } from "next/font/google";
+import { Azeret_Mono, Bricolage_Grotesque, Literata } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { LanguageProvider } from "@/components/language-provider";
 import { ScrollObserver } from "@/components/scroll-observer";
 import { SiteNav } from "@/components/site-nav";
 import "./globals.css";
 
-const inter = Inter({
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-bricolage",
+  display: "swap",
 });
 
-const sourceSerif = Source_Serif_4({
+const literata = Literata({
   subsets: ["latin"],
-  variable: "--font-source-serif",
-  weight: ["400", "600", "700"],
+  variable: "--font-literata",
+  style: ["normal", "italic"],
+  display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const azeretMono = Azeret_Mono({
   subsets: ["latin"],
-  variable: "--font-jetbrains",
-  weight: ["400", "500"],
+  variable: "--font-azeret",
+  display: "swap",
 });
+
+const title =
+  "Erdem Uslu — Frontend Lead & AI-native engineering workflows";
+const description =
+  "Frontend Lead at HubX building scalable products and AI-native delivery flows — with a deep-indigo voxel diorama of a night atelier, campfire, easel and a seated maker sketching.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://erdemuslu.com"),
-  title: "Erdem Uslu — Frontend Lead & AI-Native Workflows",
-  description:
-    "Frontend Lead at HubX building scalable web products and AI-native engineering workflows.",
+  title,
+  description,
   openGraph: {
-    title: "Erdem Uslu — Frontend Lead & AI-Native Workflows",
-    description:
-      "Frontend Lead at HubX building scalable web products and AI-native engineering workflows.",
+    title,
+    description,
     url: "https://erdemuslu.com",
     siteName: "Erdem Uslu",
     type: "website",
   },
   twitter: {
     card: "summary",
-    title: "Erdem Uslu — Frontend Lead & AI-Native Workflows",
-    description:
-      "Frontend Lead at HubX building scalable web products and AI-native engineering workflows.",
+    title,
+    description,
   },
   icons: {
     icon: "/favicon.ico",
   },
 };
-
-const themeScript = `
-  (function() {
-    try {
-      var theme = localStorage.getItem('theme');
-      if (theme === 'dark' || theme === 'light') {
-        document.documentElement.setAttribute('data-theme', theme);
-      } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        document.documentElement.setAttribute('data-theme', 'dark');
-      } else {
-        document.documentElement.setAttribute('data-theme', 'light');
-      }
-    } catch(e) {}
-  })();
-`;
 
 export default function RootLayout({
   children,
@@ -69,18 +58,18 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="tr" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
       <body
-        className={`${inter.variable} ${sourceSerif.variable} ${jetbrainsMono.variable} font-sans antialiased bg-bg text-text min-h-screen`}
+        className={`${bricolage.variable} ${literata.variable} ${azeretMono.variable} antialiased`}
       >
+        <a href="#main" className="skip-link">
+          İçeriğe geç
+        </a>
         <LanguageProvider>
           <ScrollObserver />
           <SiteNav />
           {children}
         </LanguageProvider>
-        <Analytics />
+        {process.env.VERCEL ? <Analytics /> : null}
       </body>
     </html>
   );
