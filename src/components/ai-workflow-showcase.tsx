@@ -487,7 +487,7 @@ export function AiWorkflowShowcase({
   const principles = t.principles(catalog.supportedTools.length);
 
   return (
-    <main className="min-h-screen bg-bg">
+    <main id="main" className="atelier-main min-h-screen">
       <div className="max-w-3xl xl:max-w-6xl mx-auto px-6 py-12 md:py-16 xl:py-20">
         {/* Hero — Asymmetric 12-col split on xl+ */}
         <header className="mb-10 xl:grid xl:grid-cols-12 xl:gap-10 xl:items-end">

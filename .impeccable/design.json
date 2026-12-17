@@ -1,0 +1,366 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T22:25:00.000Z",
+  "title": "Design System: Erdem Uslu — Gece Atölyesi",
+  "extensions": {
+    "colorMeta": {
+      "night-indigo": {
+        "role": "neutral",
+        "displayName": "Night Indigo",
+        "canonical": "#141a31",
+        "tonalRamp": [
+          "#080b18",
+          "#0c1122",
+          "#11172c",
+          "#141a31",
+          "#1b2442",
+          "#283459",
+          "#4b5f8c",
+          "#d8e5f5"
+        ]
+      },
+      "indigo-ink": {
+        "role": "neutral",
+        "displayName": "Indigo Ink",
+        "canonical": "#0b1023",
+        "tonalRamp": [
+          "#05070f",
+          "#070a17",
+          "#090d1d",
+          "#0b1023",
+          "#121a36",
+          "#1d2a52",
+          "#3d5283",
+          "#d2e0f2"
+        ]
+      },
+      "night-deep": {
+        "role": "neutral",
+        "displayName": "Night Deep",
+        "canonical": "#070a18",
+        "tonalRamp": [
+          "#03040a",
+          "#040611",
+          "#060815",
+          "#070a18",
+          "#0d1328",
+          "#172142",
+          "#33456e",
+          "#c7d7ec"
+        ]
+      },
+      "panel-indigo": {
+        "role": "neutral",
+        "displayName": "Panel Indigo",
+        "canonical": "#121a33",
+        "tonalRamp": [
+          "#070a17",
+          "#0b1023",
+          "#0f162b",
+          "#121a33",
+          "#192446",
+          "#25355f",
+          "#475d8f",
+          "#d5e2f3"
+        ]
+      },
+      "glass-mint": {
+        "role": "primary",
+        "displayName": "Glass Mint",
+        "canonical": "#8fe6c4",
+        "tonalRamp": [
+          "#0c2b24",
+          "#15493c",
+          "#236e5b",
+          "#39977f",
+          "#5fc2a4",
+          "#8fe6c4",
+          "#b8f2de",
+          "#e8fcf5"
+        ]
+      },
+      "glass-mint-bright": {
+        "role": "primary",
+        "displayName": "Glass Mint Bright",
+        "canonical": "#b8f2de",
+        "tonalRamp": [
+          "#102e26",
+          "#1c4d40",
+          "#2f7360",
+          "#4a9b84",
+          "#76c6ac",
+          "#8fe6c4",
+          "#b8f2de",
+          "#effdf8"
+        ]
+      },
+      "fire-amber": {
+        "role": "secondary",
+        "displayName": "Fire Amber",
+        "canonical": "#f2c45f",
+        "tonalRamp": [
+          "#2a1c0b",
+          "#513418",
+          "#7c4f23",
+          "#a86d32",
+          "#d39043",
+          "#f2c45f",
+          "#ffd889",
+          "#fff1df"
+        ]
+      },
+      "mist-white": {
+        "role": "neutral",
+        "displayName": "Mist White",
+        "canonical": "#eef2f7",
+        "tonalRamp": [
+          "#1a1e29",
+          "#313746",
+          "#515b6d",
+          "#768295",
+          "#a2aebf",
+          "#cbd4df",
+          "#eef2f7",
+          "#fafcff"
+        ]
+      },
+      "slate-muted": {
+        "role": "neutral",
+        "displayName": "Slate Muted",
+        "canonical": "#aebdd0",
+        "tonalRamp": [
+          "#141a25",
+          "#273141",
+          "#405067",
+          "#5d718c",
+          "#8297b1",
+          "#aebdd0",
+          "#cbd7e6",
+          "#eaf0f8"
+        ]
+      },
+      "slate-faint": {
+        "role": "neutral",
+        "displayName": "Slate Faint",
+        "canonical": "#8c9fb6",
+        "tonalRamp": [
+          "#111620",
+          "#202a3a",
+          "#344459",
+          "#4d6079",
+          "#6b809b",
+          "#8c9fb6",
+          "#b0c0d3",
+          "#d8e2ee"
+        ]
+      },
+      "border-blue": {
+        "role": "neutral",
+        "displayName": "Border Blue",
+        "canonical": "rgba(154, 192, 224, 0.16)",
+        "tonalRamp": [
+          "#101728",
+          "#1b2b45",
+          "#2c4564",
+          "#446387",
+          "#6184a8",
+          "#86a8c8",
+          "#b4cce0",
+          "#dceaf5"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero name and contact closing heading only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section titles on the landing page and the AI Workflow page title."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Notes, record roles and panel subheads."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Experience bullets, notes intro, leads and workflow descriptions."
+      },
+      "action": {
+        "displayName": "Action",
+        "purpose": "Buttons and compact interactive controls."
+      },
+      "label": {
+        "displayName": "Field Label",
+        "purpose": "Timestamps, indices, toolkit chips, panel labels and system state."
+      }
+    },
+    "shadows": [
+      {
+        "name": "glass-hull",
+        "value": "0 30px 80px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(224, 255, 241, 0.08)",
+        "purpose": "Large glass panels over the night field."
+      },
+      {
+        "name": "nav-hull",
+        "value": "0 18px 54px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(226, 255, 242, 0.09)",
+        "purpose": "Fixed glass navigation bar."
+      },
+      {
+        "name": "action-warm-glow",
+        "value": "0 8px 30px rgba(240, 183, 127, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.45)",
+        "purpose": "Amber primary button at rest."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Button lift, note row hover and avatar reveal."
+      },
+      {
+        "name": "ambient-pulse",
+        "value": "2s ease-out infinite",
+        "purpose": "Pulse ring beside the live current-role dot."
+      },
+      {
+        "name": "diorama-loop",
+        "value": "0.08–12 Hz mixed sinusoidal loops",
+        "purpose": "Fire/ember flicker, falling leaves, fireflies, maker breath, head turn and sketching hand, cat breath, lantern pulse and camera drift."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "Disables CSS animation, smooth scrolling and all WebGL time/drift; camera becomes static."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "brand-hide",
+        "value": "520px"
+      },
+      {
+        "name": "compact-hero",
+        "value": "760px"
+      },
+      {
+        "name": "stack-head",
+        "value": "820px"
+      },
+      {
+        "name": "contact-single",
+        "value": "860px"
+      },
+      {
+        "name": "nav-and-split-layouts",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Warm fire-amber action for the main step on a surface.",
+      "html": "<a class=\"ds-btn-primary\" href=\"/ai-workflow\">AI Workflow'u gör <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 17 17 7\"/><path d=\"M7 7h10v10\"/></svg></a>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; padding: 0.9rem 1.25rem; border: 1px solid transparent; border-radius: 999px; background: #f2c45f; color: #1c140b; font-family: 'Bricolage Grotesque', 'Avenir Next', 'Segoe UI', sans-serif; font-size: 0.9rem; font-weight: 600; line-height: 1; text-decoration: none; box-shadow: 0 8px 30px rgba(242, 196, 95, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.45); transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, box-shadow 0.2s ease; } .ds-btn-primary:hover { background: #ffd1a2; transform: translateY(-2px); } .ds-btn-primary:active { transform: translateY(0); } .ds-btn-primary:focus-visible { outline: 2px solid #8fe6c4; outline-offset: 3px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary indigo glass action that sits beside the amber primary without competing.",
+      "html": "<a class=\"ds-btn-ghost\" href=\"#deneyim\">Deneyime bak <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14\"/><path d=\"m19 12-7 7-7-7\"/></svg></a>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; padding: 0.9rem 1.25rem; border: 1px solid rgba(154, 192, 224, 0.32); border-radius: 999px; background: rgba(15, 23, 46, 0.62); color: #eef2f7; font-family: 'Bricolage Grotesque', 'Avenir Next', 'Segoe UI', sans-serif; font-size: 0.9rem; font-weight: 600; line-height: 1; text-decoration: none; backdrop-filter: blur(14px); transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease; } .ds-btn-ghost:hover { background: rgba(30, 44, 80, 0.86); border-color: rgba(180, 212, 238, 0.46); transform: translateY(-2px); } .ds-btn-ghost:focus-visible { outline: 2px solid #8fe6c4; outline-offset: 3px; }"
+    },
+    {
+      "name": "Glass Panel",
+      "kind": "card",
+      "refersTo": "glass-panel",
+      "description": "Primary reading surface over the night field: 16px indigo glass hull, long ambient shadow.",
+      "html": "<section class=\"ds-glass\"><p class=\"ds-glass__label\">Şimdi</p><h3>Frontend Lead</h3><p>Frontend ekiplerinin teknik liderliği, Next.js ve React mimari standartlarının belirlenmesi.</p></section>",
+      "css": ".ds-glass { position: relative; padding: clamp(1.35rem, 3.2vw, 2.6rem); border: 1px solid rgba(154, 192, 224, 0.16); border-radius: 16px; background: linear-gradient(155deg, rgba(22, 33, 62, 0.88) 0%, rgba(11, 18, 38, 0.82) 100%); color: #eef2f7; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(224, 255, 241, 0.08); backdrop-filter: blur(22px) saturate(1.25); } .ds-glass__label { margin: 0 0 1.2rem; color: #f2c45f; font-family: 'Azeret Mono', monospace; font-size: 0.67rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; } .ds-glass h3 { margin: 0 0 1.2rem; font-family: 'Bricolage Grotesque', 'Avenir Next', sans-serif; font-size: clamp(1.75rem, 3.3vw, 2.7rem); font-weight: 600; line-height: 1.05; letter-spacing: -0.025em; } .ds-glass p:last-child { margin: 0; color: #cbd6e4; font-family: 'Literata', Georgia, serif; font-size: 1rem; line-height: 1.78; }"
+    },
+    {
+      "name": "Toolkit Chip",
+      "kind": "chip",
+      "refersTo": "chip-toolkit",
+      "description": "Small pill tagging an item in the experience toolkit list.",
+      "html": "<ul class=\"ds-chips\"><li>TypeScript</li><li>React</li><li>Next.js</li></ul>",
+      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; } .ds-chips li { padding: 0.32rem 0.62rem; border: 1px solid rgba(154, 192, 224, 0.16); border-radius: 999px; background: rgba(190, 235, 214, 0.05); color: #aebdd0; font-family: 'Azeret Mono', monospace; font-size: 0.68rem; font-weight: 500; line-height: 1.2; }"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "Catalog filter input on the AI Workflow page.",
+      "html": "<label class=\"ds-search\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg><input type=\"search\" placeholder=\"Skill veya kategori ara…\" /></label>",
+      "css": ".ds-search { position: relative; display: inline-flex; align-items: center; width: 100%; } .ds-search svg { position: absolute; left: 0.8rem; color: #8c9fb6; pointer-events: none; } .ds-search input { width: 100%; padding: 0.55rem 0.9rem 0.55rem 2.1rem; border: 1px solid rgba(154, 192, 224, 0.16); border-radius: 12px; background: rgba(18, 27, 54, 0.78); color: #eef2f7; font-family: 'Literata', Georgia, serif; font-size: 0.9rem; outline: none; } .ds-search input::placeholder { color: #8c9fb6; } .ds-search input:focus-visible { outline: 2px solid #8fe6c4; outline-offset: 2px; }"
+    },
+    {
+      "name": "Glass Navigation Hull",
+      "kind": "nav",
+      "refersTo": "glass-panel",
+      "description": "Fixed top indigo glass bar holding the brand avatar, section links, language switch and mobile menu.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Primary\"><a class=\"ds-nav__brand\" href=\"/\">EU</a><div class=\"ds-nav__links\"><a href=\"#deneyim\">Deneyim</a><a href=\"#notlar\">Notlar</a><a href=\"#iletisim\">İletişim</a><a class=\"ds-nav__accent\" href=\"/ai-workflow\">AI Workflow</a></div></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 56px; padding: 0 14px; border: 1px solid rgba(154, 192, 224, 0.2); border-radius: 16px; background: linear-gradient(180deg, rgba(19, 28, 55, 0.9), rgba(11, 18, 38, 0.84)); box-shadow: 0 18px 54px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(226, 255, 242, 0.09); backdrop-filter: blur(20px) saturate(1.25); } .ds-nav__brand { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid rgba(143, 230, 196, 0.45); border-radius: 999px; background: radial-gradient(circle at 35% 25%, rgba(143, 230, 196, 0.25), rgba(14, 21, 43, 0.95)); color: #8fe6c4; font-family: 'Azeret Mono', monospace; font-size: 0.56rem; font-weight: 600; text-decoration: none; } .ds-nav__links { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; } .ds-nav__links a { padding: 0.48rem 0.68rem; border-radius: 999px; color: #aebdd0; font-family: 'Bricolage Grotesque', 'Avenir Next', sans-serif; font-size: 0.82rem; font-weight: 500; text-decoration: none; } .ds-nav__links a:hover { color: #eef2f7; background: rgba(190, 235, 214, 0.08); } .ds-nav__accent { color: #8fe6c4 !important; } .ds-nav a:focus-visible { outline: 2px solid #8fe6c4; outline-offset: -2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Gece Atölyesi",
+    "overview": "erdemuslu.com sits on a navy night field: a small isometric voxel island floating in the dark, holding a blue-hour clearing. A golden-yellow maple, an indigo maple and a tall navy-blue pine rise behind a campfire; to the left stands an easel with a tiny pixel-painted night landscape, to the right a middle-aged maker sits on a wooden stool sketching on a pad, a cream-and-golden cat curled by the flames, a warm lantern and a stack of books anchoring the foreground. Every surface is built from axis-aligned voxels, with real cast shadows, warm point lights and crisp per-block colour variation.\n\nThe interface floats over the night field in deep indigo glass panels. The career record stays editorial and quiet, while the diorama supplies warmth, craft and a subtle loop of life: flickering fire, rising embers, drifting leaves and fireflies, the maker breathing and drawing, and the cat breathing. The site is silent — no music, radio toggle or autoplay.",
+    "keyCharacteristics": [
+      "Deep night-indigo ground with a soft indigo glow and a vignette that keeps the left copy legible; no background grid or pattern.",
+      "Hand-authored voxel diorama: floating blue-meadow island, golden-yellow maple, indigo maple, navy-blue voxel pine, campfire, easel with pixel-art canvas, seated maker, cat, lantern, books and flowers.",
+      "Orthographic isometric camera, soft directional shadows and additive halos on fire and lantern.",
+      "Subtle seamless loop: fire and ember flicker, drifting leaves, fireflies, breathing, head turn, sketching hand and camera drift.",
+      "Bricolage Grotesque for display and interface, Literata for reading prose, Azeret Mono for field data."
+    ],
+    "rules": [
+      {
+        "name": "The Night Indigo Rule",
+        "body": "The world is navy-indigo with an indigo night field. Never swap in cream paper, pure black or neon-black developer palettes.",
+        "section": "colors"
+      },
+      {
+        "name": "The Warm Action Rule",
+        "body": "Amber-gold marks action and warmth: primary CTA, current role, the campfire, lantern and the golden maple. Mint stays for orientation, links and focus.",
+        "section": "colors"
+      },
+      {
+        "name": "The Field-Note Pairing Rule",
+        "body": "Bricolage Grotesque owns interface and headings, Literata owns reading prose and leads, Azeret Mono owns measurement, time, indices and system state. Never set a long paragraph in Azeret Mono or a section title in Literata.",
+        "section": "typography"
+      },
+      {
+        "name": "The Quiet Stage Rule",
+        "body": "The hero carries only the name, role, lead and two actions. No bottom HUD, clock, world label, scroll cue or eyebrow sits over the scene.",
+        "section": "layout"
+      },
+      {
+        "name": "The One Highlight Rule",
+        "body": "Glass surfaces get one top inset highlight and one ambient shadow. Elevation is never faked with bevel embossing, stacked borders or hard offset blocks.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the night field visible across the site, with the left and bottom vignette only where hero copy needs contrast.",
+      "Do keep the voxel diorama rich but coherent in a yellow–navy–indigo palette: one floating island, three trees of distinct species, one campfire, one easel, one seated maker, one cat and a handful of foreground props.",
+      "Do author all scene forms on the voxel grid with per-block colour jitter and warm/cool light separation.",
+      "Do preserve the three-voice type split: Bricolage for interface, Literata for reading, Azeret Mono for time/index/state.",
+      "Do keep every control keyboard reachable, honor `prefers-reduced-motion`, and leave the WebGL fallback night field readable.",
+      "Do give the AI Workflow page the same indigo glass panels, night ground and display title while keeping its catalog and tabs fully functional."
+    ],
+    "donts": [
+      "Don't add an uppercase eyebrow or kicker above any section heading.",
+      "Don't use gradient text, hard offset shadows, neon accent stripes or generic icon-card grids.",
+      "Don't bring back a cabin or house, or replace the voxel diorama with flat SVG illustrations or smooth primitive blobs.",
+      "Don't set body copy in Azeret Mono or introduce a light cream theme.",
+      "Don't add audio, music players, sound toggles or autoplay; the site is silent.",
+      "Don't turn the brief's inspiration themes into named tabs, labels, literal hobby icons or discipline names.",
+      "Don't fabricate metrics, testimonials, clients or awards."
+    ]
+  }
+}
